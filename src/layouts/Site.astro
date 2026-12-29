@@ -1,0 +1,102 @@
+---
+import { Sun, Moon, ChevronDown, ArrowUpRight } from "@lucide/astro";
+import Github from "../components/Github.astro";
+import "../styles/site.css";
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = "Intelicraft is an open-source, JVM-free desktop IDE built in Rust.",
+} = Astro.props;
+const nav = [
+  ["Overview", "/"],
+  ["Plugins", "/plugins/"],
+  ["Publishing", "/docs/publishing/"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · Intelicraft</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img src="/mark.svg" width="32" height="34" alt="" />
+          Intelicraft
+        </a>
+        <nav aria-label="Main">
+          {nav.map(([label, path]) => (
+            <a
+              href={path}
+              aria-current={
+                (path === "/" ? Astro.url.pathname === "/" : Astro.url.pathname.startsWith(path))
+                  ? "page"
+                  : undefined
+              }
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div class="tools">
+          <button id="theme" aria-label="Toggle color theme" title="Toggle color theme">
+            <Sun class="on-dark" size={19} />
+            <Moon class="on-light" size={19} />
+          </button>
+          <a class="btn login" href="/account/" data-login>
+            <Github />
+            <span>
+              Sign in<span class="wide"> with GitHub</span>
+            </span>
+          </a>
+          <details id="user" hidden>
+            <summary>
+              <img width="28" height="28" alt="" data-avatar />
+              <span data-login-name></span>
+              <ChevronDown size={16} />
+            </summary>
+            <div class="menu">
+              <a href="/account/">Account settings</a>
+              <button id="logout">Sign out</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+    <p id="auth-error" role="alert" hidden></p>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="/">
+          <img src="/mark.svg" width="24" height="26" alt="" />
+          Intelicraft
+        </a>
+        <span>Not affiliated with JetBrains s.r.o.</span>
+        <a href="https://github.com/InteliCraft/website">
+          Website source <ArrowUpRight size={16} />
+        </a>
+        <a href="https://github.com/InteliCraft/editor">
+          GitHub <ArrowUpRight size={16} />
+        </a>
+      </div>
+    </footer>
+    <script>
+      import "../lib/auth";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+const samples = [
+  [
+    "lang-rust",
+    "Rust",
+    "Code completion, diagnostics and navigation with rust-analyzer.",
+    "language",
+    4.9,
+    82,
+    12308,
+    "2026-03-19",
+  ],
+  [
+    "theme-dusk",
+    "Dusk",
+    "A low-contrast evening theme with a matching editor color scheme.",
+    "theme",
+    4.7,
+    30,
+    16230,
+    "2026-02-12",
+  ],
+  [
+    "lang-xml",
+    "XML",
+    "Tree-sitter highlighting, folding and structure for XML documents.",
+    "language",
+    4.8,
+    20,
+    3092,
+    "2026-04-04",
+  ],
+  [
+    "hello-toolwindow",
+    "Hello Tool Window",
+    "A small sample showing commands, notifications and tool windows.",
+    "tool",
+    4,
+    4,
+    386,
+    "2026-04-21",
+  ],
+  [
+    "keymap-vscodeish",
+    "Alternate Keymap",
+    "Familiar shortcuts for editing, navigation and refactoring.",
+    "keymap",
+    4.2,
+    10,
+    1222,
+    "2026-02-20",
+  ],
+  [
+    "theme-aurora",
+    "Aurora",
+    "Cool blues and vivid accents for your editor and terminal.",
+    "theme",
+    0,
+    0,
+    85,
+    "2026-05-01",
+  ],
+] as const;
+export const fixtures = {
+  schema: 2,
+  plugins: samples.map(([id, name, description, tag, average, count, installs, updated], i) => {
+    const repo = "InteliCraft/" + id;
+    const homepage = "https://github.com/" + repo;
+    return {
+      id,
+      name,
+      description,
+      repo,
+      homepage,
+      tags: [tag],
+      verified: i < 4,
+      updated,
+      icon: null,
+      readme: `## About ${name}\n\n${description}\n\n## Installation\n\nOpen **Settings → Plugins → Marketplace**, search for \`${name}\` and select **Install**.\n\nChanges apply without restarting the editor.`,
+      rating: { average, count },
+      installs,
+      versions: ["0.2.0", "0.1.0"].map((version, j) => ({
+        version,
+        api: "0.3",
+        sha256: "a".repeat(64),
+        size: 32000,
+        download_url:
+          homepage + "/releases/download/v" + version + "/" + id + "-" + version + ".zip",
+        attested: i < 4 && !j,
+        provenance: {
+          repo,
+          workflow: "release.yml",
+          commit: "a".repeat(40),
+          run_url: homepage + "/actions",
+        },
+        capabilities:
+          id === "lang-rust" ? { editor: "read", process: [{ command: "rust-analyzer" }] } : {},
+      })),
+    };
+  }),
+};

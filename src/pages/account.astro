@@ -1,0 +1,107 @@
+---
+import Site from "../layouts/Site.astro";
+---
+
+<Site title="Account">
+  <section class="wrap page">
+    <h1>Account settings</h1>
+    <p class="lead" id="guest">
+      Sign in with GitHub to manage your Intelicraft account.
+    </p>
+    <div id="settings" hidden>
+      <p class="lead">
+        Connected to GitHub as <strong id="handle"></strong>
+      </p>
+      <form class="box" id="edit">
+        <label>
+          Display name
+          <input name="name" required maxlength="80" autocomplete="name" />
+        </label>
+        <label>
+          Bio<textarea name="bio" maxlength="320" rows="4"></textarea>
+        </label>
+        <button class="btn primary">Save changes</button>
+        <p role="status"></p>
+      </form>
+      <form class="box" id="delete">
+        <h2>Delete account</h2>
+        <p>
+          This permanently deletes your Intelicraft profile, sessions and marketplace ratings. Your
+          GitHub account stays intact.
+        </p>
+        <label>
+          Enter your GitHub login to confirm
+          <input name="confirm" required autocomplete="off" />
+        </label>
+        <button class="btn">Delete account</button>
+        <p role="alert"></p>
+      </form>
+    </div>
+  </section>
+</Site>
+<script>
+  import { account, jsonHeaders } from "../lib/auth";
+  account.then((user) => {
+    if (!user) return;
+    document.querySelector<HTMLElement>("#guest")!.hidden = true;
+    document.querySelector<HTMLElement>("#settings")!.hidden = false;
+    document.querySelector("#handle")!.textContent = "@" + user.login;
+    document.querySelector<HTMLInputElement>("[name=name]")!.value = user.name;
+    document.querySelector<HTMLTextAreaElement>("[name=bio]")!.value = user.bio;
+    for (const form of document.forms)
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const status = form.querySelector("[role]")!;
+        const deleting = form.id === "delete";
+        const data = Object.fromEntries(new FormData(form));
+        if (deleting && data.confirm !== user.login) {
+          status.textContent = "Enter your exact GitHub login.";
+          return;
+        }
+        const submit = form.querySelector("button")!;
+        submit.disabled = true;
+        const r = await fetch("/api/me", {
+          method: deleting ? "DELETE" : "PATCH",
+          headers: jsonHeaders,
+          body: JSON.stringify(data),
+        }).catch(() => null);
+        submit.disabled = false;
+        if (r?.ok && deleting) {
+          location.replace("/");
+          return;
+        }
+        status.textContent = r?.ok
+          ? "Changes saved."
+          : r?.status === 401
+            ? "Sign in again."
+            : r?.status === 400
+              ? "Check your details."
+              : "Could not complete the request. Try again later.";
+      });
+  });
+</script>
+<style>
+  section {
+    max-width: 640px;
+  }
+  form {
+    display: grid;
+    gap: 18px;
+    margin-block: 24px;
+  }
+  input,
+  textarea {
+    width: 100%;
+    margin-top: 6px;
+    display: block;
+  }
+  button {
+    justify-self: start;
+  }
+  #delete button {
+    color: light-dark(#b01929, #ff9b9b);
+  }
+  h2 {
+    font-size: 24px;
+  }
+</style>
