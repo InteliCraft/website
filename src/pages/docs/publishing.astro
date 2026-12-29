@@ -1,0 +1,149 @@
+---
+import Site from "../../layouts/Site.astro";
+const manifest = `id = "my-plugin"
+name = "My Plugin"
+version = "1.0.0"
+description = "Adds a greeting command."
+authors = ["Your name"]
+license = "MIT OR Apache-2.0"
+api = "0.3"
+component = "plugin.wasm"
+
+[capabilities]
+editor = "read"`;
+const workflow = `name: Release
+on:
+  release:
+    types: [published]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: InteliCraft/actions/publish@v1
+        with:
+          package: my-plugin
+          plugin-dir: .`;
+const registration = `id = "my-plugin"
+repo = "you/my-plugin"
+tags = ["tool"]`;
+---
+
+<Site title="Publishing plugins">
+  <div class="wrap page docs">
+    <nav aria-label="On this page">
+      <p class="eyebrow">On this page</p>
+      <a href="#manifest">Write the manifest</a>
+      <a href="#release">Publish a release</a>
+      <a href="#register">Register the plugin</a>
+    </nav>
+    <article>
+      <p class="eyebrow">Plugin author guide</p>
+      <h1>Publishing plugins</h1>
+      <p class="lead">
+        Start with a GitHub repository for your plugin. Each release ships a versioned archive, and
+        a single pull request adds it to the marketplace.
+      </p>
+      <h2 id="manifest">1. Write the manifest</h2>
+      <p>
+        Put <code>plugin.toml</code> in the package root alongside <code>README.md</code> and an
+        optional <code>icon.svg</code>. Use a stable ID made of lowercase letters, digits, hyphens,
+        underscores and dots.
+      </p>
+      <pre><code>{manifest}</code></pre>
+      <p>
+        For a plugin with code, use a Rust <code>cdylib</code> crate and the editor’s plugin SDK.
+        Build for <code>wasm32-wasip2</code>. Request only the capabilities you need. Remove{" "}
+        <code>editor = "read"</code> if your command never reads the buffer.
+      </p>
+      <p>
+        For a theme, keymap or declarative language plugin, omit <code>component</code> and declare
+        the files instead. For example, a theme can include this table.
+      </p>
+      <pre><code>{'[[themes]]\npath = "themes/dusk.theme.json"'}</code></pre>
+      <p>
+        Try your package locally from the{" "}
+        <a href="https://github.com/InteliCraft/editor">editor checkout</a> with the component and
+        resources in place.
+      </p>
+      <pre><code>cargo run -p intelicraft -- --plugins-dev /path/to/my-plugin</code></pre>
+      <h2 id="release">2. Publish a release</h2>
+      <p>
+        Save this workflow as <code>.github/workflows/release.yml</code>. Set <code>package</code>{" "}
+        to the Cargo package name, or omit it for a plugin without code.
+      </p>
+      <pre><code>{workflow}</code></pre>
+      <p>
+        Publish a GitHub release tagged <code>v1.0.0</code> for the version above. The{" "}
+        <a href="https://github.com/InteliCraft/actions">publish action</a> builds the component and
+        declared grammars, packs <code>my-plugin-1.0.0.zip</code>, attests the build and attaches it
+        to the release.
+      </p>
+      <h2 id="register">3. Register the plugin</h2>
+      <p>
+        Open a pull request against{" "}
+        <a href="https://github.com/InteliCraft/plugins">InteliCraft/plugins</a> adding{" "}
+        <code>plugins/my-plugin.toml</code>. Match your manifest ID and replace the example
+        repository with your own. Tags are optional.
+      </p>
+      <pre><code>{registration}</code></pre>
+      <p>
+        The registry checks the latest release. After the pull request merges, publish future
+        versions by updating the manifest version and releasing a matching tag.
+      </p>
+      <p>
+        See the full{" "}
+        <a href="https://github.com/InteliCraft/editor/blob/main/docs/plugins.md">
+          plugin documentation
+        </a>{" "}
+        and the{" "}
+        <a href="https://github.com/InteliCraft/hello-toolwindow">Hello Tool Window example</a>.
+      </p>
+    </article>
+  </div>
+</Site>
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 760px);
+    gap: 44px;
+    justify-content: center;
+  }
+  nav {
+    display: grid;
+    position: sticky;
+    top: 40px;
+    align-self: start;
+    gap: 14px;
+  }
+  nav a {
+    height: auto;
+    display: block;
+  }
+  nav p {
+    margin: 0;
+  }
+  article p:not(.eyebrow),
+  pre {
+    margin-block: 18px;
+  }
+  article p {
+    line-height: 1.8;
+  }
+  h2 {
+    font-size: 30px;
+    margin-top: 48px;
+  }
+  @media (max-width: 850px) {
+    .docs {
+      display: block;
+    }
+    nav {
+      display: none;
+    }
+  }
+</style>
