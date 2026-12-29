@@ -42,9 +42,10 @@ nix build .#default .#accounts --no-link
 ```
 
 The first command requires a reachable schema-2 index. Set `PUBLIC_API_URL`
-to change its origin. The offline build uses labeled sample data for static
-pages. Both builds refresh the catalog in the browser. Caddy serves the
-`/plugins/~/` template for plugins published after a build. The build checks
+to change its origin. The offline build ships an empty catalog and a plugin
+page template. The browser loads the live index before displaying any plugins.
+Only local development and tests use mock data. Caddy serves the
+`/plugins/~/` template for any plugin without a prebuilt page. The build checks
 the landing page's JS and CSS budget and disallows inline scripts and styles.
 `npm run preview` only previews static assets.
 

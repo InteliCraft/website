@@ -1,7 +1,7 @@
 ---
 import Site from "../../layouts/Site.astro";
 import PluginCard from "../../components/PluginCard.astro";
-import { getSnapshot, offline } from "../../lib/snapshot";
+import { getSnapshot } from "../../lib/snapshot";
 import "../../styles/plugins.css";
 const plugins = await getSnapshot();
 ---
@@ -31,8 +31,8 @@ const plugins = await getSnapshot();
         </select>
       </label>
     </div>
-    <p class="notice" id="notice" data-offline={offline ? "yes" : "no"}>
-      {offline && "Sample plugins · Connecting to the marketplace…"}
+    <p class="notice" id="notice" role="status" hidden={plugins.length > 0}>
+      {!plugins.length && "Loading plugins…"}
     </p>
     <p role="status" id="results"></p>
     <div id="cards">
@@ -56,6 +56,10 @@ const plugins = await getSnapshot();
     const by = sort.value;
     let count = 0;
     const cards = [...list.querySelectorAll<HTMLElement>(".card")];
+    if (!cards.length) {
+      document.querySelector("#results")!.textContent = "";
+      return;
+    }
     const name = (c: HTMLElement) => c.querySelector("h2")!.textContent!;
     cards.sort((a, b) => {
       const diff =
@@ -105,14 +109,14 @@ const plugins = await getSnapshot();
       });
       list.replaceChildren(...cards);
       filter();
-      notice.hidden = !!cards.length;
-      notice.textContent = "No plugins have been published yet.";
+      notice.hidden = cards.length > 0;
+      notice.textContent = cards.length ? "" : "No plugins have been published yet.";
     })
     .catch(() => {
-      notice.textContent =
-        notice.dataset.offline === "yes"
-          ? "Marketplace unavailable. Showing sample plugins."
-          : "Marketplace unavailable. Showing the build snapshot.";
+      notice.hidden = false;
+      notice.textContent = list.childElementCount
+        ? "Couldn’t refresh plugins. Showing the last available catalog."
+        : "Marketplace unavailable. Try again later.";
     });
 </script>
 <style>

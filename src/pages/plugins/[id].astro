@@ -5,7 +5,7 @@ import { BadgeCheck } from "@lucide/astro";
 import Site from "../../layouts/Site.astro";
 import Stats from "../../components/Stats.astro";
 import Rating from "../../components/Rating.astro";
-import { getSnapshot, offline } from "../../lib/snapshot";
+import { getSnapshot } from "../../lib/snapshot";
 import { readmeTags, repoLink, permissions, type Plugin } from "../../lib/catalog";
 import "../../styles/plugins.css";
 
@@ -30,8 +30,8 @@ const content = sanitize(marked.parse(p?.readme || "No README provided.", { asyn
 <Site title={p?.name || "Plugin details"} description={p?.description}>
   <section class="wrap page plugins">
     <a href="/plugins/">← All plugins</a>
-    <p class="notice" role="status" data-offline={offline ? "yes" : "no"}>
-      {offline && "Sample data · Connecting to the marketplace…"}
+    <p class="notice" role="status" hidden={!!p}>
+      {!p && "Loading plugin…"}
     </p>
     <div id="detail" hidden={!p}>
       <div class="title">
@@ -145,14 +145,11 @@ const content = sanitize(marked.parse(p?.readme || "No README provided.", { asyn
       detail.hidden = false;
       notice.hidden = true;
     } catch {
+      if (ticket !== request) return;
       notice.hidden = false;
-      notice.textContent =
-        "Marketplace unavailable." +
-        (detail.hidden
-          ? " Try again later."
-          : notice.dataset.offline === "yes"
-            ? " Showing sample data."
-            : " Showing the build snapshot.");
+      notice.textContent = detail.hidden
+        ? "Marketplace unavailable. Try again later."
+        : "Couldn’t refresh this plugin. Showing the last available details.";
     }
   }
   void refresh();
