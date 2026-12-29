@@ -1,0 +1,63 @@
+---
+import { BadgeCheck } from "@lucide/astro";
+import Stats from "./Stats.astro";
+import type { Plugin } from "../lib/catalog";
+interface Props {
+  plugin?: Plugin;
+}
+const { plugin: p } = Astro.props;
+---
+
+<a
+  class="box card"
+  href={p && "/plugins/" + p.id + "/"}
+  data-updated={p?.updated}
+  data-score={p?.rating.average}
+  data-total={p?.installs}
+>
+  <div class="title">
+    <span class="letter">{p?.name[0]}</span>
+    <h2>{p?.name}</h2>
+    <span class="badge" hidden={!p?.verified}>
+      <BadgeCheck aria-label="Verified" size={18} />
+    </span>
+  </div>
+  <p>{p?.description}</p>
+  <small>{p?.tags.join(" · ")}</small>
+  <Stats plugin={p} />
+</a>
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    color: var(--ink);
+    min-width: 0;
+  }
+  .card:hover {
+    border-color: var(--blue);
+    text-decoration: none;
+  }
+  h2 {
+    font-size: 21px;
+    letter-spacing: -0.03em;
+  }
+  .letter {
+    font: 600 19px var(--mono);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: light-dark(#dceaff, #213558);
+    color: var(--blue);
+  }
+  small {
+    font: 13px var(--mono);
+    color: var(--blue);
+    margin-top: auto;
+  }
+  .card p {
+    font-size: 15px;
+  }
+</style>

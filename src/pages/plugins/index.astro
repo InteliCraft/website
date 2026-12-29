@@ -1,0 +1,146 @@
+---
+import Site from "../../layouts/Site.astro";
+import PluginCard from "../../components/PluginCard.astro";
+import { getSnapshot, offline } from "../../lib/snapshot";
+import "../../styles/plugins.css";
+const plugins = await getSnapshot();
+---
+
+<Site title="Plugin marketplace">
+  <section class="wrap page plugins">
+    <p class="eyebrow">Marketplace</p>
+    <h1>Plugins</h1>
+    <p class="lead">
+      Extend Intelicraft with languages, themes and tools.{" "}
+      <a href="/docs/publishing/">Publish a plugin →</a>
+    </p>
+    <div class="filters">
+      <input
+        id="search"
+        type="search"
+        placeholder="Search by name, description or tag"
+        aria-label="Search plugins"
+      />
+      <label>
+        Sort by{" "}
+        <select id="sort">
+          <option value="score">Rating</option>
+          <option value="total">Installs</option>
+          <option value="name">Name</option>
+          <option value="updated">Updated</option>
+        </select>
+      </label>
+    </div>
+    <p class="notice" id="notice" data-offline={offline ? "yes" : "no"}>
+      {offline && "Sample plugins · Connecting to the marketplace…"}
+    </p>
+    <p role="status" id="results"></p>
+    <div id="cards">
+      {plugins.map((p) => (
+        <PluginCard plugin={p} />
+      ))}
+    </div>
+    <template id="card">
+      <PluginCard />
+    </template>
+  </section>
+</Site>
+<script>
+  import { catalog, summary } from "../../lib/catalog";
+  const search = document.querySelector<HTMLInputElement>("#search")!;
+  const sort = document.querySelector<HTMLSelectElement>("#sort")!;
+  const list = document.querySelector<HTMLElement>("#cards")!;
+  const notice = document.querySelector<HTMLElement>("#notice")!;
+  function filter() {
+    const term = search.value.trim().toLowerCase();
+    const by = sort.value;
+    let count = 0;
+    const cards = [...list.querySelectorAll<HTMLElement>(".card")];
+    const name = (c: HTMLElement) => c.querySelector("h2")!.textContent!;
+    cards.sort((a, b) => {
+      const diff =
+        by === "updated"
+          ? Date.parse(b.dataset.updated!) - Date.parse(a.dataset.updated!)
+          : Number(b.dataset[by]) - Number(a.dataset[by]);
+      return diff || name(a).localeCompare(name(b));
+    });
+    for (const c of cards) {
+      c.hidden = !["h2", "p", "small"].some((tag) =>
+        c.querySelector(tag)!.textContent!.toLowerCase().includes(term),
+      );
+      if (!c.hidden) count++;
+    }
+    list.replaceChildren(...cards);
+    document.querySelector("#results")!.textContent = count
+      ? count + " plugin" + (count === 1 ? "" : "s")
+      : "No matching plugins. Try another name or tag.";
+  }
+  filter();
+  search.addEventListener("input", filter);
+  sort.addEventListener("change", filter);
+  catalog()
+    .then((plugins) => {
+      const template = document.querySelector<HTMLTemplateElement>("#card")!;
+      const cards = plugins.map((p) => {
+        const c = template.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+        c.href = "/plugins/" + p.id + "/";
+        Object.assign(c.dataset, {
+          updated: p.updated,
+          score: p.rating.average,
+          total: p.installs,
+        });
+        const stats = summary(p);
+        for (const [selector, value] of Object.entries({
+          ".letter": p.name[0],
+          h2: p.name,
+          p: p.description,
+          small: p.tags.join(" · "),
+          "[data-average]": stats.rating,
+          "[data-count]": stats.count,
+          "[data-installs]": stats.installs,
+        }))
+          c.querySelector(selector)!.textContent = value;
+        c.querySelector<HTMLElement>(".badge")!.hidden = !p.verified;
+        return c;
+      });
+      list.replaceChildren(...cards);
+      filter();
+      notice.hidden = !!cards.length;
+      notice.textContent = "No plugins have been published yet.";
+    })
+    .catch(() => {
+      notice.textContent =
+        notice.dataset.offline === "yes"
+          ? "Marketplace unavailable. Showing sample plugins."
+          : "Marketplace unavailable. Showing the build snapshot.";
+    });
+</script>
+<style>
+  .filters {
+    gap: 20px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+  select {
+    margin-left: 8px;
+  }
+  #cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 18px;
+    margin-top: 12px;
+  }
+  #results {
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  @media (max-width: 600px) {
+    .filters {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+</style>

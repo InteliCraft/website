@@ -1,0 +1,17 @@
+---
+import { Star, Download } from "@lucide/astro";
+import { summary, type Plugin } from "../lib/catalog";
+const { plugin } = Astro.props as { plugin?: Plugin };
+const stats = plugin && summary(plugin);
+---
+
+<div class="stats">
+  <span>
+    <Star size={16} fill="currentColor" />
+    <b data-average>{stats?.rating}</b> <span data-count>{stats?.count}</span>
+  </span>
+  <span>
+    <Download size={16} />
+    <span data-installs>{stats?.installs}</span>
+  </span>
+</div>

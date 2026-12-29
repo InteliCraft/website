@@ -1,0 +1,77 @@
+---
+import { Star } from "@lucide/astro";
+---
+
+<section class="box">
+  <h3>Your rating</h3>
+  <a href="/account/" data-login>
+    Sign in to rate
+  </a>
+  <div id="rate" hidden>
+    <fieldset>
+      <legend>Rate this plugin</legend>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <label>
+          <input
+            type="radio"
+            name="stars"
+            value={i}
+            aria-label={i + (i === 1 ? " star" : " stars")}
+          />
+          <Star size={30} />
+        </label>
+      ))}
+    </fieldset>
+    <button id="remove-rating" hidden>
+      Remove rating
+    </button>
+  </div>
+  <p role="status" id="feedback"></p>
+</section>
+<style>
+  h3 {
+    margin-bottom: 12px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 6px;
+  }
+  label {
+    cursor: pointer;
+    position: relative;
+    padding-block: 6px;
+    display: grid;
+    place-items: center;
+  }
+  input,
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--blue);
+    outline-offset: 1px;
+    border-radius: 4px;
+  }
+  label:has(:checked),
+  label:has(~ label :checked) {
+    color: light-dark(#a36507, #ffca61);
+  }
+  label:has(:checked) :global(svg),
+  label:has(~ label :checked) :global(svg) {
+    fill: currentColor;
+  }
+  button {
+    color: var(--blue);
+    margin-top: 8px;
+  }
+  #feedback:not(:empty) {
+    font-size: 14px;
+    margin-top: 8px;
+  }
+</style>

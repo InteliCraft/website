@@ -1,0 +1,41 @@
+.stats,
+.stats span,
+.title,
+.filters,
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.title {
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.stats {
+  gap: 22px;
+  font-size: 14px;
+  color: var(--sub);
+  flex-wrap: wrap;
+}
+.stats b {
+  color: var(--ink);
+}
+.stats .lucide-star {
+  color: light-dark(#a36507, #ffca61);
+}
+.badge {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--green);
+}
+.notice {
+  margin: 18px 0;
+  color: var(--sub);
+}
+.plugins {
+  max-width: 1060px;
+  overflow-wrap: anywhere;
+}
+.plugins .box {
+  background: var(--panel);
+}

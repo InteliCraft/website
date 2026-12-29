@@ -1,0 +1,219 @@
+---
+import { marked } from "marked";
+import sanitize from "sanitize-html";
+import { BadgeCheck } from "@lucide/astro";
+import Site from "../../layouts/Site.astro";
+import Stats from "../../components/Stats.astro";
+import Rating from "../../components/Rating.astro";
+import { getSnapshot, offline } from "../../lib/snapshot";
+import { readmeTags, repoLink, permissions, type Plugin } from "../../lib/catalog";
+import "../../styles/plugins.css";
+
+export async function getStaticPaths() {
+  const plugins = await getSnapshot();
+  return [
+    ...plugins.map((plugin) => ({ params: { id: plugin.id }, props: { plugin } })),
+    { params: { id: "~" }, props: { plugin: null } },
+  ];
+}
+interface Props {
+  plugin: Plugin | null;
+}
+const { plugin: p } = Astro.props;
+const content = sanitize(marked.parse(p?.readme || "No README provided.", { async: false }), {
+  allowedTags: readmeTags,
+  allowedAttributes: { a: ["href", "title"] },
+  allowedSchemes: ["https", "http", "mailto"],
+});
+---
+
+<Site title={p?.name || "Plugin details"} description={p?.description}>
+  <section class="wrap page plugins">
+    <a href="/plugins/">← All plugins</a>
+    <p class="notice" role="status" data-offline={offline ? "yes" : "no"}>
+      {offline && "Sample data · Connecting to the marketplace…"}
+    </p>
+    <div id="detail" hidden={!p}>
+      <div class="title">
+        <h1>{p?.name}</h1>
+        <span class="badge" hidden={!p?.verified}>
+          <BadgeCheck size={18} /> Verified
+        </span>
+      </div>
+      <p class="lead">{p?.description}</p>
+      <Stats plugin={p ?? undefined} />
+      <div class="columns">
+        <article id="readme" set:html={content} />
+        <aside>
+          <Rating />
+          <section class="box">
+            <h3>Releases</h3>
+            <a id="repo" href={p && repoLink(p.repo)}>
+              GitHub repository ↗
+            </a>
+            <label>
+              Version
+              <select id="version">
+                {p?.versions.map((v) => (
+                  <option>{v.version}</option>
+                ))}
+              </select>
+            </label>
+            <div id="versions">
+              {p?.versions.map((v, i) => (
+                <div hidden={i !== 0}>
+                  <p>
+                    API {v.api} · {v.attested ? "Attested build" : "Unverified build"}
+                  </p>
+                  <h3>Capabilities</h3>
+                  <pre>{permissions(v.capabilities)}</pre>
+                </div>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Site>
+<script>
+  import { marked } from "marked";
+  import DOMPurify from "dompurify";
+  import { catalog, repoLink, permissions, summary, readmeTags } from "../../lib/catalog";
+  import { rating } from "../../lib/rating";
+  const id = location.pathname.split("/")[2];
+  const detail = document.querySelector<HTMLElement>("#detail")!;
+  const notice = document.querySelector<HTMLElement>(".notice")!;
+  const versions = document.querySelector<HTMLElement>("#versions")!;
+  const select = document.querySelector<HTMLSelectElement>("#version")!;
+  function choose() {
+    [...versions.children].forEach(
+      (el, i) => ((el as HTMLElement).hidden = i !== select.selectedIndex),
+    );
+  }
+  select.addEventListener("change", choose);
+  let request = 0;
+  async function refresh() {
+    const ticket = ++request;
+    try {
+      const plugins = await catalog();
+      if (ticket !== request) return;
+      const p = plugins.find((p) => p.id === id);
+      if (!p) {
+        detail.hidden = true;
+        notice.textContent = "This plugin is no longer available.";
+        notice.hidden = false;
+        return;
+      }
+      const stats = summary(p);
+      document.title = p.name + " · Intelicraft";
+      for (const [selector, value] of Object.entries({
+        h1: p.name,
+        ".lead": p.description,
+        "[data-average]": stats.rating,
+        "[data-count]": stats.count,
+        "[data-installs]": stats.installs,
+      }))
+        detail.querySelector(selector)!.textContent = value;
+      detail.querySelector<HTMLElement>(".badge")!.hidden = !p.verified;
+      detail.querySelector<HTMLAnchorElement>("#repo")!.href = repoLink(p.repo);
+      const html = marked.parse(p.readme || "No README provided.", { async: false });
+      detail.querySelector("#readme")!.innerHTML = DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: readmeTags,
+        ALLOWED_ATTR: ["href", "title"],
+        ALLOW_DATA_ATTR: false,
+      });
+      const previous = select.value;
+      select.replaceChildren(
+        ...p.versions.map((v) => new Option(v.version, v.version, false, v.version === previous)),
+      );
+      versions.replaceChildren(
+        ...p.versions.map((v) => {
+          const section = document.createElement("div");
+          const info = document.createElement("p"),
+            heading = document.createElement("h3"),
+            pre = document.createElement("pre");
+          info.textContent =
+            "API " + v.api + " · " + (v.attested ? "Attested build" : "Unverified build");
+          heading.textContent = "Capabilities";
+          pre.textContent = permissions(v.capabilities);
+          section.append(info, heading, pre);
+          return section;
+        }),
+      );
+      choose();
+      detail.hidden = false;
+      notice.hidden = true;
+    } catch {
+      notice.hidden = false;
+      notice.textContent =
+        "Marketplace unavailable." +
+        (detail.hidden
+          ? " Try again later."
+          : notice.dataset.offline === "yes"
+            ? " Showing sample data."
+            : " Showing the build snapshot.");
+    }
+  }
+  void refresh();
+  void rating(id, refresh);
+</script>
+<style>
+  .title {
+    margin-top: 26px;
+  }
+  .lead {
+    margin-block: 14px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 325px;
+    gap: 56px;
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  aside {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+    min-width: 0;
+  }
+  #repo,
+  label,
+  select {
+    display: block;
+    margin-block: 12px;
+  }
+  select {
+    width: 100%;
+  }
+  #versions :global(h3) {
+    margin-block: 24px 12px;
+  }
+  #versions :global(pre) {
+    padding: 0;
+    border: none;
+    font-size: 13px;
+    white-space: pre-wrap;
+  }
+  article :global(h2),
+  article :global(h1) {
+    font-size: 26px;
+  }
+  article :global(p),
+  article :global(pre) {
+    margin: 14px 0 28px;
+  }
+  article :global(table) {
+    display: block;
+    overflow: auto;
+  }
+  @media (max-width: 780px) {
+    .columns {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 30px;
+    }
+  }
+</style>
