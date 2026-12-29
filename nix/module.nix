@@ -59,8 +59,14 @@ in {
             reverse_proxy 127.0.0.1:4323
           }
           handle {
-            @plugin path_regexp ^/plugins/[a-z0-9._-]+/?$
-            try_files @plugin {path}/index.html /plugins/~/index.html
+            # A plugin published after the build has no page yet: serve the
+            # template, which loads it from the marketplace. try_files takes
+            # no matcher, so it would send every path (assets included) there.
+            @newplugin {
+              path_regexp ^/plugins/[a-z0-9._-]+/?$
+              not file {path}/index.html
+            }
+            rewrite @newplugin /plugins/~/index.html
             file_server
           }
         '';
