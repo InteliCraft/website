@@ -49,7 +49,7 @@ in {
           root * ${site}
           encode zstd gzip
           header {
-            Content-Security-Policy "default-src 'self'; connect-src 'self' https://plugins.intelicraft.dev; img-src 'self' https://avatars.githubusercontent.com data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+            Content-Security-Policy "default-src 'self'; connect-src 'self' https://plugins.intelicraft.dev; img-src 'self' https://avatars.githubusercontent.com https://raw.githubusercontent.com https://github.com https://user-images.githubusercontent.com https://private-user-images.githubusercontent.com data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
             Strict-Transport-Security "max-age=31536000; includeSubDomains"
             X-Content-Type-Options nosniff
             Referrer-Policy strict-origin-when-cross-origin

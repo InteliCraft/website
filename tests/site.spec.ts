@@ -164,6 +164,28 @@ test("refresh sanitizes README and replaces snapshot", async ({ page }) => {
   await expect(page.locator("#readme strong")).toHaveText(["Live README"]);
   await expect(page.locator("#readme script,#readme [onerror],#readme [href]")).toHaveCount(0);
 });
+test("README images load from GitHub only", async ({ page }) => {
+  const shot = "https://raw.githubusercontent.com/octo/plugin/main/shot.png";
+  await page.route("https://raw.githubusercontent.com/**", (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
+  await page.route("**/v1/index.json", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.plugins[0].readme =
+      `![A screenshot](${shot}) ![A tracker](https://tracker.example/pixel.png) ` +
+      "![Plain](http://raw.githubusercontent.com/octo/plugin/main/x.png)";
+    await route.fulfill({
+      response,
+      json: data,
+      headers: { "Access-Control-Allow-Origin": "http://localhost:4321" },
+    });
+  });
+  await page.goto("/plugins/lang-rust/");
+  await expect(page.locator("#readme img")).toHaveCount(1);
+  await expect(page.locator("#readme img")).toHaveAttribute("src", shot);
+  await expect(page.locator("#readme img")).toHaveAttribute("alt", "A screenshot");
+});
 test("mobile layout at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/plugins/", "/plugins/lang-rust/", "/account/", "/docs/publishing/"]) {

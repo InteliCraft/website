@@ -54,6 +54,11 @@ tags = ["tool"]`;
         optional <code>icon.svg</code>. Use a stable ID made of lowercase letters, digits, hyphens,
         underscores and dots.
       </p>
+      <p>
+        The README is the plugin's page here. Images in it must be absolute
+        <code>https://raw.githubusercontent.com/…</code> or <code>https://github.com/…</code> URLs;
+        other hosts and relative paths are not shown, so a README cannot track who reads it.
+      </p>
       <pre><code>{manifest}</code></pre>
       <p>
         For a plugin with code, use a Rust <code>cdylib</code> crate and the editor’s plugin SDK.

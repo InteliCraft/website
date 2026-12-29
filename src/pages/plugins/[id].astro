@@ -6,7 +6,14 @@ import Site from "../../layouts/Site.astro";
 import Stats from "../../components/Stats.astro";
 import Rating from "../../components/Rating.astro";
 import { getSnapshot } from "../../lib/snapshot";
-import { readmeTags, repoLink, permissions, type Plugin } from "../../lib/catalog";
+import {
+  readmeTags,
+  readmeImage,
+  readmeImageAttributes,
+  repoLink,
+  permissions,
+  type Plugin,
+} from "../../lib/catalog";
 import "../../styles/plugins.css";
 
 export async function getStaticPaths() {
@@ -22,8 +29,10 @@ interface Props {
 const { plugin: p } = Astro.props;
 const content = sanitize(marked.parse(p?.readme || "No README provided.", { async: false }), {
   allowedTags: readmeTags,
-  allowedAttributes: { a: ["href", "title"] },
+  allowedAttributes: { a: ["href", "title"], img: readmeImageAttributes },
   allowedSchemes: ["https", "http", "mailto"],
+  allowedSchemesByTag: { img: ["https"] },
+  exclusiveFilter: (frame) => frame.tag === "img" && !readmeImage(frame.attribs.src),
 });
 ---
 
@@ -79,8 +88,24 @@ const content = sanitize(marked.parse(p?.readme || "No README provided.", { asyn
 <script>
   import { marked } from "marked";
   import DOMPurify from "dompurify";
-  import { catalog, repoLink, permissions, summary, readmeTags } from "../../lib/catalog";
+  import {
+    catalog,
+    repoLink,
+    permissions,
+    summary,
+    readmeTags,
+    readmeImage,
+    readmeImageAttributes,
+  } from "../../lib/catalog";
   import { rating } from "../../lib/rating";
+  // An image keeps its source only on GitHub's hosts; the rest show nothing.
+  DOMPurify.addHook("uponSanitizeAttribute", (node, data) => {
+    if (data.attrName === "src" && !(node.nodeName === "IMG" && readmeImage(data.attrValue)))
+      data.keepAttr = false;
+  });
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.nodeName === "IMG" && !node.hasAttribute("src")) node.remove();
+  });
   const id = location.pathname.split("/")[2];
   const detail = document.querySelector<HTMLElement>("#detail")!;
   const notice = document.querySelector<HTMLElement>(".notice")!;
@@ -120,7 +145,7 @@ const content = sanitize(marked.parse(p?.readme || "No README provided.", { asyn
       const html = marked.parse(p.readme || "No README provided.", { async: false });
       detail.querySelector("#readme")!.innerHTML = DOMPurify.sanitize(html, {
         ALLOWED_TAGS: readmeTags,
-        ALLOWED_ATTR: ["href", "title"],
+        ALLOWED_ATTR: ["href", "title", ...readmeImageAttributes],
         ALLOW_DATA_ATTR: false,
       });
       const previous = select.value;

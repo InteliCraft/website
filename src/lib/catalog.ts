@@ -84,4 +84,26 @@ export const readmeTags = [
   "tr",
   "td",
   "kbd",
+  "img",
 ];
+/**
+ * Hosts a README image may load from. Only GitHub's: an image from any
+ * other host would tell its owner who reads the page. Keep in step with
+ * `img-src` in nix/module.nix.
+ */
+export const readmeImageHosts = [
+  "raw.githubusercontent.com",
+  "github.com",
+  "user-images.githubusercontent.com",
+  "private-user-images.githubusercontent.com",
+];
+export const readmeImageAttributes = ["src", "alt", "title", "width", "height"];
+/** Whether a README image may load from `src`. */
+export function readmeImage(src: string | null | undefined) {
+  try {
+    const url = new URL(src ?? "");
+    return url.protocol === "https:" && readmeImageHosts.includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
