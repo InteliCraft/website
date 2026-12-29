@@ -24,7 +24,13 @@ jobs:
       - run: npm run lint
       - run: npm run check
       - run: npm run build -- --offline
-      - run: npx playwright install --with-deps chromium
+      - name: Select Chromium for Playwright
+        run: |
+          if command -v google-chrome > /dev/null; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps chromium
+          fi
       - run: npm test
   nix:
     runs-on: ubuntu-latest

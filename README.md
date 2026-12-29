@@ -87,8 +87,8 @@ in `/etc/nixos/configuration.nix`.
 { ... }:
 let
   website = builtins.fetchTarball {
-    url = "https://github.com/InteliCraft/website/archive/1496233ec3048dc7cc19c80d66a57adb8b587c81.tar.gz";
-    sha256 = "sha256-cl5mLjx5yKn3Rax4yAtRxrdL3gwuR6PzWtRo0mDJdtI=";
+    url = "https://github.com/InteliCraft/website/archive/85dd7d6775f9da8d735acb585d8a4342b1774ec1.tar.gz";
+    sha256 = "sha256-/9pGnwbDrIR2MBGMXbysODnFc3jW11wDD0NMm6dPpks=";
   };
 in {
   imports = [ (website + "/nix/module.nix") ];
@@ -106,7 +106,7 @@ commit pin until that tag is published. Verify the unpacked hash for each tag.
 ```nix
 website = builtins.fetchTarball {
   url = "https://github.com/InteliCraft/website/archive/refs/tags/v0.1.0.tar.gz";
-  sha256 = "sha256-cl5mLjx5yKn3Rax4yAtRxrdL3gwuR6PzWtRo0mDJdtI=";
+  sha256 = "sha256-/9pGnwbDrIR2MBGMXbysODnFc3jW11wDD0NMm6dPpks=";
 };
 ```
 
