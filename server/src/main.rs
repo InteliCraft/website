@@ -171,8 +171,15 @@ struct User {
     bio: Option<String>,
 }
 async fn current(app: &App, headers: &HeaderMap) -> Result<User, Code> {
-    sqlx::query_as("SELECT users.* FROM users JOIN sessions ON users.id=sessions.user WHERE hash=? AND expires>unixepoch()")
- .bind(hash(cookie(headers,SESSION))).fetch_optional(&app.db).await.map_err(db_error)?.ok_or(Code::UNAUTHORIZED)
+    sqlx::query_as(
+        "SELECT users.* FROM users JOIN sessions ON users.id=sessions.user
+         WHERE hash=? AND expires>unixepoch()",
+    )
+    .bind(hash(cookie(headers, SESSION)))
+    .fetch_optional(&app.db)
+    .await
+    .map_err(db_error)?
+    .ok_or(Code::UNAUTHORIZED)
 }
 async fn session(State(app): State<App>, headers: HeaderMap) -> Result<Json<User>, Code> {
     let expected = hash(&format!("Bearer {}", app.bearer));
