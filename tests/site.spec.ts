@@ -161,7 +161,7 @@ test("refresh sanitizes README and replaces snapshot", async ({ page }) => {
     });
   });
   await page.goto("/plugins/lang-rust/");
-  await expect(page.locator("#readme strong")).toHaveText("Live README");
+  await expect(page.locator("#readme strong")).toHaveText(["Live README"]);
   await expect(page.locator("#readme script,#readme [onerror],#readme [href]")).toHaveCount(0);
 });
 test("mobile layout at 360px", async ({ page }) => {
