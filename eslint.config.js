@@ -8,6 +8,7 @@ export default [
     ignores: [
       ".astro/**",
       "dist/**",
+      "server/target/**",
       ".cache/**",
       "result/**",
       "playwright-report/**",
