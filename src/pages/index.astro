@@ -9,6 +9,8 @@ import {
   Puzzle,
   PanelsTopLeft,
   ArrowUpRight,
+  Download,
+  Package,
 } from "@lucide/astro";
 import Site from "../layouts/Site.astro";
 import Github from "../components/Github.astro";
@@ -51,6 +53,8 @@ const features = [
     "Add languages, themes and tools with manifest-based plugins and Wasmtime components.",
   ],
 ] as const;
+const flatpakref = "https://flatpak.intelicraft.dev/dev.intelicraft.Intelicraft.flatpakref";
+const release = "https://github.com/InteliCraft/editor/releases/latest";
 ---
 
 <Site title="A native IDE built in Rust">
@@ -67,9 +71,9 @@ const features = [
         and WebAssembly plugins.
       </p>
       <div class="actions">
-        <a href="#build" class="btn primary">
-          <Terminal size={19} />
-          Build from source
+        <a href="#download" class="btn primary">
+          <Download size={19} />
+          Download for Linux
         </a>
         <a href="https://github.com/InteliCraft/editor" class="btn">
           <Github />
@@ -128,7 +132,7 @@ const features = [
           />
           <img
             src="/images/progress-light.svg"
-            alt="Editor progress snapshot at 71.7%. 136 of 187 units complete or partial, 47 planned. See the latest status on GitHub."
+            alt="Editor progress snapshot at 80.9%. 166 of 194 units complete or partial, 28 planned. See the latest status on GitHub."
             width="880"
             height="438"
             loading="lazy"
@@ -139,8 +143,50 @@ const features = [
         Latest progress on GitHub <ArrowUpRight size={16} />
       </a>
     </section>
-    <section id="build">
+    <section id="download">
       <p class="eyebrow">Get started</p>
+      <h2>Download Intelicraft</h2>
+      <p class="lead">
+        The latest release for 64-bit Linux. Both packages update themselves. Windows and macOS
+        builds come later.
+      </p>
+      <div class="packages">
+        <article class="box">
+          <h3>
+            <Package size={22} />
+            Flatpak <span class="tag">Recommended</span>
+          </h3>
+          <p>
+            Installs from the signed Intelicraft repository and updates with your other apps. Your
+            compilers, language servers and shell stay on the host, as with a native install.
+          </p>
+          <pre><code>{`flatpak install --user \\\n  ${flatpakref}`}</code></pre>
+          <a href={flatpakref} class="btn primary">
+            <Download size={18} />
+            Open in Software Center
+          </a>
+        </article>
+        <article class="box">
+          <h3>
+            <Download size={22} />
+            AppImage
+          </h3>
+          <p>
+            One file that runs on most distributions from 2022 on. On first start it moves into{" "}
+            <code>~/Applications</code>, adds itself to the app menu and keeps itself up to date.
+          </p>
+          <p class="note">
+            If it mentions FUSE, install your distribution's <code>fuse3</code>.
+          </p>
+          <a href={release} class="btn">
+            <Download size={18} />
+            Download AppImage
+          </a>
+        </article>
+      </div>
+    </section>
+    <section id="build">
+      <p class="eyebrow">From source</p>
       <h2>Build from source</h2>
       <p class="lead">
         Install <a href="https://git-scm.com/">Git</a> and the{" "}
@@ -253,13 +299,13 @@ const features = [
     gap: 44px;
     margin-top: 48px;
   }
-  article :global(svg) {
+  .grid article :global(svg) {
     color: var(--blue);
   }
   h3 {
     margin: 12px 0;
   }
-  article a {
+  .grid article a {
     display: inline-block;
     margin-top: 10px;
   }
@@ -270,6 +316,56 @@ const features = [
     margin-bottom: 16px;
     border: 1px solid var(--line);
   }
+  .packages {
+    display: grid;
+    gap: 20px;
+  }
+  .packages article {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .packages h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+  .packages h3 :global(svg) {
+    color: var(--blue);
+  }
+  .packages p {
+    margin: 0;
+  }
+  .packages pre {
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .packages p code {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  .packages .btn {
+    margin-top: auto;
+    padding: 10px 18px;
+    align-self: flex-start;
+  }
+  .note {
+    font-size: 14px;
+    color: var(--sub);
+  }
+  .tag {
+    font-size: 12px;
+    font-weight: 560;
+    color: var(--green);
+    border: 1px solid currentColor;
+    border-radius: 100px;
+    padding: 1px 9px;
+  }
+  #download,
   #build,
   #progress {
     max-width: 880px;

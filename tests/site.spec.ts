@@ -186,6 +186,29 @@ test("README images load from GitHub only", async ({ page }) => {
   await expect(page.locator("#readme img")).toHaveAttribute("src", shot);
   await expect(page.locator("#readme img")).toHaveAttribute("alt", "A screenshot");
 });
+test("download offers the Flatpak and the AppImage", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Download" })
+    .click();
+  const download = page.locator("#download");
+  await expect(download).toBeInViewport();
+  const flatpakref = "https://flatpak.intelicraft.dev/dev.intelicraft.Intelicraft.flatpakref";
+  await expect(download.locator("pre")).toHaveText(`flatpak install --user \\\n  ${flatpakref}`);
+  await expect(download.getByRole("link", { name: "Open in Software Center" })).toHaveAttribute(
+    "href",
+    flatpakref,
+  );
+  await expect(download.getByRole("link", { name: "Download AppImage" })).toHaveAttribute(
+    "href",
+    "https://github.com/InteliCraft/editor/releases/latest",
+  );
+  await expect(page.getByRole("link", { name: "Download for Linux" })).toHaveAttribute(
+    "href",
+    "#download",
+  );
+});
 test("mobile layout at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/plugins/", "/plugins/lang-rust/", "/account/", "/docs/publishing/"]) {
